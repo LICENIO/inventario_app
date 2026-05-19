@@ -1,0 +1,173 @@
+[
+    {
+        "producto": "cell",
+        "cantidad": 2,
+        "fecha": "05/05/2026 10:00"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 12,
+        "fecha": "05/05/2026 10:01"
+    },
+    {
+        "producto": "impresora hp",
+        "cantidad": 2,
+        "fecha": "05/05/2026 10:03"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 23,
+        "fecha": "05/05/2026 10:03"
+    },
+    {
+        "producto": "impresora hp",
+        "cantidad": 23,
+        "fecha": "05/05/2026 10:03"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 200,
+        "fecha": "05/05/2026 10:03"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 100,
+        "fecha": "05/05/2026 10:04"
+    },
+    {
+        "producto": "impresora hp",
+        "cantidad": 20,
+        "fecha": "05/05/2026 10:04"
+    },
+    {
+        "producto": "impresora hp",
+        "cantidad": 600,
+        "fecha": "05/05/2026 10:04"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 19,
+        "fecha": "05/05/2026 10:05"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 10,
+        "fecha": "05/05/2026 10:06"
+    },
+    {
+        "producto": "rj45",
+        "cantidad": 23,
+        "fecha": "05/05/2026 10:09"
+    },
+    {
+        "producto": "not 13",
+        "cantidad": 1,
+        "fecha": "05/05/2026 10:21"
+    },
+    {
+        "producto": "not 13",
+        "cantidad": 10,
+        "fecha": "05/05/2026 10:27"
+    },
+    {
+        "producto": "impresora hp",
+        "cantidad": 25,
+        "fecha": "05/05/2026 10:27"
+    },
+    {
+        "producto": "rj45",
+        "cantidad": 977,
+        "fecha": "05/05/2026 10:27"
+    },
+    {
+        "producto": "cab",
+        "cantidad": 100,
+        "fecha": "05/05/2026 10:28"
+    },
+    {
+        "producto": "celw",
+        "cantidad": 12,
+        "fecha": "05/05/2026 10:37"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 24,
+        "fecha": "05/05/2026 11:57"
+    },
+    {
+        "producto": "tv",
+        "cantidad": 5,
+        "fecha": "05/05/2026 12:00"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 12,
+        "fecha": "05/05/2026 12:09"
+    },
+    {
+        "producto": "cab",
+        "cantidad": 5,
+        "fecha": "05/05/2026 12:27"
+    },
+    {
+        "producto": "cell",
+        "cantidad": 25,
+        "fecha": "05/05/2026 12:40"
+    },
+    {
+        "producto_id": 7,
+        "producto": "cell",
+        "cantidad": 50,
+        "importe": 26500.0,
+        "fecha": "19/05/2026 03:19"
+    },
+    {
+        "producto_id": 12,
+        "producto": "not 13",
+        "cantidad": 1,
+        "importe": 560.0,
+        "fecha": "19/05/2026 03:19"
+    },
+    {
+        "producto_id": 11,
+        "producto": "cab",
+        "cantidad": 15,
+        "importe": 345.0,
+        "fecha": "19/05/2026 03:23"
+    },
+    {
+        "producto_id": 17,
+        "producto": "impresora laser",
+        "cantidad": 200,
+        "importe": 200000.0,
+        "fecha": "19/05/2026 03:23"
+    },
+    {
+        "producto_id": 14,
+        "producto": "arroz",
+        "cantidad": 100,
+        "importe": 350.0,
+        "fecha": "19/05/2026 03:24"
+    },
+    {
+        "producto_id": 13,
+        "producto": "celw",
+        "cantidad": 200,
+        "importe": 426600.0,
+        "fecha": "19/05/2026 03:24"
+    },
+    {
+        "producto_id": 15,
+        "producto": "tv",
+        "cantidad": 7,
+        "importe": 8400.0,
+        "fecha": "19/05/2026 03:25"
+    },
+    {
+        "producto_id": 16,
+        "producto": "telefono",
+        "cantidad": 4,
+        "importe": 800.0,
+        "fecha": "19/05/2026 03:59"
+    }
+]

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Editar producto | Inventario Pro{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="kicker">Catalogo</p>
+        <h1>Editar producto</h1>
+        <p class="lead">Actualiza la informacion comercial y el stock disponible de {{ producto.nombre }}.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">Volver al panel</a>
+</section>
+
+<form class="form-panel" method="POST">
+    <div class="form-grid">
+        <div class="field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" name="nombre" value="{{ producto.nombre }}" required>
+        </div>
+        <div class="field">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoria">
+                {% for categoria in ['Alimentos', 'Bebidas', 'Limpieza', 'Tecnologia', 'Oficina', 'Hogar', 'General'] %}
+                    <option value="{{ categoria }}" {% if producto.categoria == categoria %}selected{% endif %}>{{ categoria }}</option>
+                {% endfor %}
+                {% if producto.categoria not in ['Alimentos', 'Bebidas', 'Limpieza', 'Tecnologia', 'Oficina', 'Hogar', 'General'] %}
+                    <option value="{{ producto.categoria }}" selected>{{ producto.categoria }}</option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="precio">Precio unitario</label>
+            <input id="precio" type="number" step="0.01" min="0.01" name="precio" value="{{ producto.precio }}" required>
+        </div>
+        <div class="field">
+            <label for="stock">Stock disponible</label>
+            <input id="stock" type="number" min="0" name="stock" value="{{ producto.stock }}" required>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

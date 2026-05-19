@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo producto | Inventario Pro{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="kicker">Catalogo</p>
+        <h1>Nuevo producto</h1>
+        <p class="lead">Registra un articulo con precio, stock inicial y categoria comercial.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">Volver al panel</a>
+</section>
+
+<form class="form-panel" method="POST">
+    <div class="form-grid">
+        <div class="field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" name="nombre" placeholder="Ej. Impresora HP LaserJet" required>
+        </div>
+        <div class="field">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoria">
+                <option>Alimentos</option>
+                <option>Bebidas</option>
+                <option>Limpieza</option>
+                <option>Tecnologia</option>
+                <option>Oficina</option>
+                <option>Hogar</option>
+                <option>General</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="precio">Precio unitario</label>
+            <input id="precio" type="number" step="0.01" min="0.01" name="precio" placeholder="0.00" required>
+        </div>
+        <div class="field">
+            <label for="stock">Stock inicial</label>
+            <input id="stock" type="number" min="0" name="stock" placeholder="0" required>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Guardar producto</button>
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

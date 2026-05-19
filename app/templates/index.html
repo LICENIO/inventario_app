@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de inventario | Inventario Pro{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="kicker">Panel de control</p>
+        <h1>Inventario y ventas</h1>
+        <p class="lead">Gestiona productos, controla el stock y analiza la rotacion de ventas desde una vista operativa limpia.</p>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-secondary" href="#ventas">Ver ventas</a>
+        <a class="btn btn-primary" href="{{ url_for('agregar') }}">Nuevo producto</a>
+    </div>
+</section>
+
+<form class="filter-bar" method="GET" action="{{ url_for('index') }}">
+    <div class="field">
+        <label for="buscar">Buscar producto</label>
+        <input id="buscar" type="text" name="buscar" placeholder="Nombre del producto" value="{{ filtros.buscar }}">
+    </div>
+    <div class="field">
+        <label for="categoria">Categoria</label>
+        <select id="categoria" name="categoria">
+            <option value="Todas" {% if filtros.categoria == 'Todas' %}selected{% endif %}>Todas</option>
+            {% for categoria in categorias %}
+                <option value="{{ categoria }}" {% if filtros.categoria == categoria %}selected{% endif %}>{{ categoria }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+            {% for estado in estados %}
+                <option value="{{ estado }}" {% if filtros.estado == estado %}selected{% endif %}>{{ estado }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn btn-secondary" type="submit">Aplicar filtros</button>
+    </div>
+</form>
+
+<section class="metric-grid">
+    <article class="metric-card">
+        <p class="metric-label">Productos</p>
+        <p class="metric-value">{{ resumen.total_productos }}</p>
+        <p class="metric-note">Registrados en catalogo</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Unidades</p>
+        <p class="metric-value">{{ resumen.stock_total }}</p>
+        <p class="metric-note">Disponibles para venta</p>
+    </article>
+    <article class="metric-card metric-alert">
+        <p class="metric-label">Criticos</p>
+        <p class="metric-value">{{ resumen.productos_criticos }}</p>
+        <p class="metric-note">Con stock menor a 5</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Ventas</p>
+        <p class="metric-value">{{ resumen.ventas_totales }}</p>
+        <p class="metric-note">Unidades vendidas</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Valor stock</p>
+        <p class="metric-value">S/ {{ "%.2f"|format(resumen.valor_inventario) }}</p>
+        <p class="metric-note">Capital en inventario</p>
+    </article>
+</section>
+
+<section class="insights-row">
+    {% if resumen.mas_vendido %}
+        <article class="notice notice-success">
+            <strong>Producto lider: {{ resumen.mas_vendido.nombre }}</strong>
+            <p>{{ resumen.mas_vendido.ventas_totales }} unidades vendidas. Mantener disponibilidad para no perder demanda.</p>
+        </article>
+    {% endif %}
+    <article class="notice notice-warning">
+        <strong>Ingresos registrados: S/ {{ "%.2f"|format(total_ingresos) }}</strong>
+        <p>{{ bajo_stock|length }} producto(s) necesitan revision de stock antes de cerrar la jornada.</p>
+    </article>
+</section>
+
+<section class="content-panel priority-panel" id="stock-critico">
+    <div class="panel-header">
+        <div>
+            <h2>Productos con bajo stock</h2>
+            <p>Lista accionable para reposicion. Ideal cuando el catalogo tiene cientos o miles de productos.</p>
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('index', estado='Agotado') }}">Ver agotados</a>
+    </div>
+
+    {% if bajo_stock %}
+        <div class="critical-grid">
+            {% for p in bajo_stock %}
+                {% set status_class = 'status-agotado' if p.estado == 'Agotado' else 'status-critico' %}
+                <article class="critical-item">
+                    <div class="critical-main">
+                        <span class="status-pill {{ status_class }}">{{ p.estado }}</span>
+                        <strong>{{ p.nombre }}</strong>
+                        <span class="critical-meta">{{ p.categoria }}</span>
+                        <span class="critical-advice">{{ p.recomendacion }}</span>
+                    </div>
+                    <div class="critical-numbers">
+                        <span><strong>{{ p.stock }}</strong> en stock</span>
+                        <span><strong>{{ p.reposicion_sugerida }}</strong> sugeridos</span>
+                    </div>
+                    <a class="btn-small btn-warning" href="{{ url_for('editar', id_producto=p.id) }}">Actualizar stock</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">No hay productos con bajo stock. El inventario esta estable.</p>
+    {% endif %}
+</section>
+
+<section class="content-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Inventario actual</h2>
+            <p>{{ productos|length }} producto(s) visibles segun los filtros aplicados.</p>
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">Limpiar filtros</a>
+    </div>
+
+    {% if productos %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Categoria</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Ventas</th>
+                        <th>Estado</th>
+                        <th>Venta</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                        {% set fill_class = 'danger' if p.stock < 5 else ('warning' if p.stock < 10 else '') %}
+                        {% set status_class = 'status-agotado' if p.estado == 'Agotado' else ('status-critico' if p.estado == 'Critico' else ('status-alta-demanda' if p.estado == 'Alta demanda' else 'status-disponible')) %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td>
+                                <strong>{{ p.nombre }}</strong><br>
+                                <span class="item-meta">{{ p.recomendacion }}</span>
+                            </td>
+                            <td>{{ p.categoria }}</td>
+                            <td class="price">S/ {{ "%.2f"|format(p.precio) }}</td>
+                            <td class="stock-cell">
+                                <div class="stock-track">
+                                    <div class="stock-fill {{ fill_class }}" style="width: {{ p.nivel_stock }}%"></div>
+                                    <span class="stock-number">{{ p.stock }}</span>
+                                </div>
+                            </td>
+                            <td>{{ p.ventas_totales }}</td>
+                            <td><span class="status-pill {{ status_class }}">{{ p.estado }}</span></td>
+                            <td>
+                                <form class="sell-form" action="{{ url_for('vender') }}" method="POST">
+                                    <input type="hidden" name="id" value="{{ p.id }}">
+                                    <input type="number" name="cantidad" min="1" max="{{ p.stock }}" placeholder="Cant." required {% if p.stock <= 0 %}disabled{% endif %}>
+                                    <button class="btn-small btn-success" type="submit" {% if p.stock <= 0 %}disabled{% endif %}>Vender</button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="action-row">
+                                    <a class="btn-small btn-warning" href="{{ url_for('editar', id_producto=p.id) }}">Editar</a>
+                                    <form action="{{ url_for('eliminar', id_producto=p.id) }}" method="POST" onsubmit="return confirm('Eliminar este producto?');">
+                                        <button class="btn-small btn-danger" type="submit">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No hay productos que coincidan con los filtros actuales.</p>
+    {% endif %}
+</section>
+
+<section class="content-panel" id="ventas">
+    <div class="panel-header">
+        <div>
+            <h2>Historial de ventas</h2>
+            <p>Consulta operaciones de hoy, por rango de fechas o todo el historial.</p>
+        </div>
+    </div>
+
+    <form class="sales-filter" method="GET" action="{{ url_for('index') }}#ventas">
+        <div class="segmented-control" role="group" aria-label="Periodo de ventas">
+            <label class="segment-option">
+                <input type="radio" name="periodo_ventas" value="hoy" {% if filtros_ventas.periodo == 'hoy' %}checked{% endif %}>
+                <span>Hoy</span>
+            </label>
+            <label class="segment-option">
+                <input type="radio" name="periodo_ventas" value="rango" {% if filtros_ventas.periodo == 'rango' %}checked{% endif %}>
+                <span>Rango</span>
+            </label>
+            <label class="segment-option">
+                <input type="radio" name="periodo_ventas" value="todas" {% if filtros_ventas.periodo == 'todas' %}checked{% endif %}>
+                <span>Todas</span>
+            </label>
+        </div>
+        <div class="field">
+            <label for="fecha_inicio">Desde</label>
+            <input id="fecha_inicio" type="date" name="fecha_inicio" value="{{ filtros_ventas.fecha_inicio }}">
+        </div>
+        <div class="field">
+            <label for="fecha_fin">Hasta</label>
+            <input id="fecha_fin" type="date" name="fecha_fin" value="{{ filtros_ventas.fecha_fin }}">
+        </div>
+        <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" type="submit">Filtrar ventas</button>
+        </div>
+    </form>
+
+    <div class="mini-metric-grid">
+        <article class="mini-metric">
+            <span>Operaciones</span>
+            <strong>{{ resumen_ventas_periodo.operaciones }}</strong>
+        </article>
+        <article class="mini-metric">
+            <span>Unidades</span>
+            <strong>{{ resumen_ventas_periodo.unidades }}</strong>
+        </article>
+        <article class="mini-metric">
+            <span>Ingresos</span>
+            <strong>S/ {{ "%.2f"|format(resumen_ventas_periodo.ingresos) }}</strong>
+        </article>
+    </div>
+
+    {% if ventas_filtradas %}
+        <div class="table-wrap sales-table-wrap">
+            <table class="sales-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Importe</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venta in ventas_filtradas %}
+                        <tr>
+                            <td><strong>{{ venta.producto }}</strong></td>
+                            <td>{{ venta.cantidad }}</td>
+                            <td class="amount">S/ {{ "%.2f"|format(venta.importe|default(0)) }}</td>
+                            <td>{{ venta.fecha }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No hay ventas registradas para el periodo seleccionado.</p>
+    {% endif %}
+</section>
+
+<section class="reports-grid">
+    <article class="report-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Productos mas vendidos</h2>
+                <p>Prioriza reposicion y compras segun demanda real.</p>
+            </div>
+        </div>
+        <div class="ranking-list">
+            {% set max_ventas = top_productos[0].ventas_totales if top_productos and top_productos[0].ventas_totales > 0 else 1 %}
+            {% for p in top_productos %}
+                <div class="ranking-item">
+                    <div class="item-line">
+                        <span class="item-title">{{ p.nombre }}</span>
+                        <span class="amount">{{ p.ventas_totales }} ventas</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ (p.ventas_totales * 100 / max_ventas)|round(0, 'floor') }}%"></div>
+                    </div>
+                    <span class="item-meta">{{ p.recomendacion }}</span>
+                </div>
+            {% else %}
+                <p class="empty-state">Aun no hay ventas registradas.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="report-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Baja rotacion</h2>
+                <p>Detecta productos que pueden necesitar promocion.</p>
+            </div>
+        </div>
+        <div class="ranking-list">
+            {% for p in menos_vendidos %}
+                <div class="ranking-item">
+                    <div class="item-line">
+                        <span class="item-title">{{ p.nombre }}</span>
+                        <span class="amount">{{ p.ventas_totales }} ventas</span>
+                    </div>
+                    <span class="item-meta">{{ p.recomendacion }}</span>
+                </div>
+            {% else %}
+                <p class="empty-state">No hay productos registrados.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="report-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Resumen por categoria</h2>
+            <p>Distribucion del inventario por linea de producto.</p>
+        </div>
+    </div>
+    <div class="category-list category-grid">
+        {% for item in resumen_categorias %}
+            <div class="category-item">
+                <div class="item-line">
+                    <span class="item-title">{{ item.categoria }}</span>
+                    <span class="amount">S/ {{ "%.2f"|format(item.valor) }}</span>
+                </div>
+                <span class="item-meta">{{ item.productos }} producto(s), {{ item.stock }} unidades, {{ item.ventas }} ventas</span>
+            </div>
+        {% else %}
+            <p class="empty-state">No hay categorias disponibles.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+

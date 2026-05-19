@@ -1,0 +1,31 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+
+# Flask
+instance/
+.webassets-cache
+
+# Editors
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary runner files
+app/tempCodeRunnerFile.py
+
+# Local logs
+*.log
+
+# Academic document drafts
+documento_latex/
+

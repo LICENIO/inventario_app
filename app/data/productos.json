@@ -1,0 +1,82 @@
+[
+    {
+        "id": 7,
+        "nombre": "cell",
+        "precio": 530.0,
+        "stock": 100,
+        "categoria": "Tecnología",
+        "ventas_totales": 365
+    },
+    {
+        "id": 9,
+        "nombre": "impresora hp",
+        "precio": 650.0,
+        "stock": 0,
+        "categoria": "Tecnología",
+        "ventas_totales": 670
+    },
+    {
+        "id": 10,
+        "nombre": "rj45",
+        "precio": 1.5,
+        "stock": 0,
+        "categoria": "Tecnología",
+        "ventas_totales": 1000
+    },
+    {
+        "id": 11,
+        "nombre": "cab",
+        "precio": 23.0,
+        "stock": 0,
+        "categoria": "Alimentos",
+        "ventas_totales": 120
+    },
+    {
+        "id": 12,
+        "nombre": "not 13",
+        "precio": 560.0,
+        "stock": 0,
+        "categoria": "Tecnología",
+        "ventas_totales": 12
+    },
+    {
+        "id": 13,
+        "nombre": "celw",
+        "precio": 2133.0,
+        "stock": 10,
+        "categoria": "Limpieza",
+        "ventas_totales": 212
+    },
+    {
+        "id": 14,
+        "nombre": "arroz",
+        "precio": 3.5,
+        "stock": 0,
+        "categoria": "Alimentos",
+        "ventas_totales": 100
+    },
+    {
+        "id": 15,
+        "nombre": "tv",
+        "precio": 1200.0,
+        "stock": 0,
+        "categoria": "Tecnología",
+        "ventas_totales": 12
+    },
+    {
+        "id": 16,
+        "nombre": "telefono",
+        "precio": 200.0,
+        "stock": 47,
+        "categoria": "Tecnología",
+        "ventas_totales": 4
+    },
+    {
+        "id": 17,
+        "nombre": "impresora laser",
+        "precio": 1000.0,
+        "stock": 0,
+        "categoria": "Tecnologia",
+        "ventas_totales": 200
+    }
+]
