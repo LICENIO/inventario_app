@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SIGECIA{% endblock %}
+
+{% block content %}
+<section class="page-heading hero-heading">
+    <div>
+        <p class="kicker">Panel ejecutivo</p>
+        <h1>Gestion comercial e inventario</h1>
+        <p class="lead">Vista general para revisar stock, ingresos, productos criticos y las acciones mas importantes del dia.</p>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-secondary" href="{{ url_for('ventas') }}">Registrar venta</a>
+        <a class="btn btn-primary" href="{{ url_for('agregar') }}">Nuevo producto</a>
+    </div>
+</section>
+
+<section class="metric-grid">
+    <article class="metric-card accent-primary">
+        <p class="metric-label">Productos</p>
+        <p class="metric-value">{{ resumen.total_productos }}</p>
+        <p class="metric-note">Registrados en catalogo</p>
+    </article>
+    <article class="metric-card accent-cyan">
+        <p class="metric-label">Stock total</p>
+        <p class="metric-value">{{ resumen.stock_total }}</p>
+        <p class="metric-note">Unidades disponibles</p>
+    </article>
+    <article class="metric-card metric-alert accent-danger">
+        <p class="metric-label">Criticos</p>
+        <p class="metric-value">{{ resumen.productos_criticos }}</p>
+        <p class="metric-note">Requieren revision</p>
+    </article>
+    <article class="metric-card accent-success">
+        <p class="metric-label">Ingresos</p>
+        <p class="metric-value">S/ {{ "%.0f"|format(total_ingresos) }}</p>
+        <p class="metric-note">Historico registrado</p>
+    </article>
+    <article class="metric-card accent-purple">
+        <p class="metric-label">Valor stock</p>
+        <p class="metric-value">S/ {{ "%.0f"|format(resumen.valor_inventario) }}</p>
+        <p class="metric-note">Capital en inventario</p>
+    </article>
+</section>
+
+<section class="module-strip" aria-label="Accesos rapidos">
+    <a class="module-card module-blue" href="{{ url_for('catalogo') }}">
+        <span class="module-icon">CA</span>
+        <div>
+            <strong>Catalogo</strong>
+            <span>Productos, precios y stock</span>
+        </div>
+    </a>
+    <a class="module-card module-green" href="{{ url_for('ventas') }}">
+        <span class="module-icon">VE</span>
+        <div>
+            <strong>Ventas</strong>
+            <span>Registro rapido e historial</span>
+        </div>
+    </a>
+    <a class="module-card module-purple" href="{{ url_for('analisis') }}">
+        <span class="module-icon">AN</span>
+        <div>
+            <strong>Analisis</strong>
+            <span>Reabastecimiento y rotacion</span>
+        </div>
+    </a>
+</section>
+
+<section class="dashboard-grid">
+    <article class="content-panel span-2">
+        <div class="panel-header">
+            <div>
+                <h2>Agenda operativa</h2>
+                <p>Prioridades de stock para resolver primero.</p>
+            </div>
+            <a class="btn btn-secondary" href="{{ url_for('analisis') }}">Ver detalle</a>
+        </div>
+
+        <div class="decision-list">
+            {% for p in reabastecimiento %}
+                <div class="decision-item">
+                    <span class="priority-badge priority-{{ p.prioridad_reabastecimiento|lower }}">{{ p.prioridad_reabastecimiento }}</span>
+                    <div>
+                        <strong>{{ p.nombre }}</strong>
+                        <span>{{ p.categoria }} - Stock {{ p.stock }}</span>
+                    </div>
+                    <div class="decision-numbers">
+                        <span>Objetivo {{ p.stock_objetivo }}</span>
+                        <strong>Reponer {{ p.reposicion_sugerida }}</strong>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty-state">No hay productos pendientes de reabastecimiento.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="content-panel">
+        <div class="panel-header compact">
+            <div>
+                <h2>Producto lider</h2>
+                <p>Mayor rotacion acumulada</p>
+            </div>
+        </div>
+        {% if resumen.mas_vendido %}
+            <div class="leader-box">
+                <strong>{{ resumen.mas_vendido.nombre }}</strong>
+                <span>{{ resumen.mas_vendido.ventas_totales }} unidades vendidas</span>
+                <a class="btn-small btn-success" href="{{ url_for('catalogo', buscar=resumen.mas_vendido.nombre) }}">Revisar stock</a>
+            </div>
+        {% else %}
+            <p class="empty-state">Sin ventas registradas.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="content-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Ventas recientes</h2>
+            <p>Ultimos movimientos registrados en el sistema.</p>
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('ventas', periodo_ventas='todas') }}">Ver historial</a>
+    </div>
+
+    <div class="sales-list compact-list">
+        {% for venta in ultimas_ventas %}
+            <div class="sale-item">
+                <div>
+                    <strong>{{ venta.producto }}</strong>
+                    <span>{{ venta.fecha }} - {{ venta.cantidad }} unidad(es)</span>
+                </div>
+                <strong>S/ {{ "%.2f"|format(venta.importe|default(0)) }}</strong>
+            </div>
+        {% else %}
+            <p class="empty-state">No hay ventas registradas.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

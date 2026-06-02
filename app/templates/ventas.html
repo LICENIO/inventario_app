@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Ventas | SIGECIA{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="kicker">Modulo comercial</p>
+        <h1>Ventas y operaciones</h1>
+        <p class="lead">Registra salidas de inventario y consulta el historial por dia, rango o periodo completo.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('catalogo') }}">Ir al catalogo</a>
+</section>
+
+<section class="content-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Registrar venta</h2>
+            <p>Selecciona un producto disponible y descuenta unidades del inventario.</p>
+        </div>
+    </div>
+    <div class="quick-sale-grid">
+        {% for p in productos if p.stock > 0 %}
+            <form class="quick-sale-card" action="{{ url_for('vender') }}" method="POST">
+                <input type="hidden" name="id" value="{{ p.id }}">
+                <div>
+                    <strong>{{ p.nombre }}</strong>
+                    <span>{{ p.categoria }} - Stock {{ p.stock }}</span>
+                </div>
+                <div class="quick-sale-actions">
+                    <input type="number" name="cantidad" min="1" max="{{ p.stock }}" value="1" required>
+                    <button class="btn-small btn-success" type="submit">Vender</button>
+                </div>
+            </form>
+        {% else %}
+            <p class="empty-state">No hay productos con stock disponible para vender.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="content-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Historial de ventas</h2>
+            <p>Consulta operaciones con metricas generadas desde funciones de agregacion.</p>
+        </div>
+    </div>
+
+    <form class="sales-filter" method="GET" action="{{ url_for('ventas') }}">
+        <div class="segmented-control" role="group" aria-label="Periodo de ventas">
+            <label class="segment-option">
+                <input type="radio" name="periodo_ventas" value="hoy" {% if filtros_ventas.periodo == 'hoy' %}checked{% endif %}>
+                <span>Hoy</span>
+            </label>
+            <label class="segment-option">
+                <input type="radio" name="periodo_ventas" value="rango" {% if filtros_ventas.periodo == 'rango' %}checked{% endif %}>
+                <span>Rango</span>
+            </label>
+            <label class="segment-option">
+                <input type="radio" name="periodo_ventas" value="todas" {% if filtros_ventas.periodo == 'todas' %}checked{% endif %}>
+                <span>Todas</span>
+            </label>
+        </div>
+        <div class="field">
+            <label for="fecha_inicio">Desde</label>
+            <input id="fecha_inicio" type="date" name="fecha_inicio" value="{{ filtros_ventas.fecha_inicio }}">
+        </div>
+        <div class="field">
+            <label for="fecha_fin">Hasta</label>
+            <input id="fecha_fin" type="date" name="fecha_fin" value="{{ filtros_ventas.fecha_fin }}">
+        </div>
+        <div class="field action-field">
+            <button class="btn btn-primary" type="submit">Filtrar ventas</button>
+        </div>
+    </form>
+
+    <div class="mini-metric-grid">
+        <article class="mini-metric">
+            <span>Operaciones</span>
+            <strong>{{ resumen_ventas_periodo.operaciones }}</strong>
+        </article>
+        <article class="mini-metric">
+            <span>Unidades</span>
+            <strong>{{ resumen_ventas_periodo.unidades }}</strong>
+        </article>
+        <article class="mini-metric">
+            <span>Ingresos</span>
+            <strong>S/ {{ "%.2f"|format(resumen_ventas_periodo.ingresos) }}</strong>
+        </article>
+    </div>
+
+    {% if ventas_filtradas %}
+        <div class="table-wrap sales-table-wrap">
+            <table class="sales-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Importe</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venta in ventas_filtradas %}
+                        <tr>
+                            <td><strong>{{ venta.producto }}</strong></td>
+                            <td>{{ venta.cantidad }}</td>
+                            <td class="amount">S/ {{ "%.2f"|format(venta.importe|default(0)) }}</td>
+                            <td>{{ venta.fecha }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No hay ventas registradas para el periodo seleccionado.</p>
+    {% endif %}
+</section>
+{% endblock %}

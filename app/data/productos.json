@@ -11,7 +11,7 @@
         "id": 9,
         "nombre": "impresora hp",
         "precio": 650.0,
-        "stock": 0,
+        "stock": 30,
         "categoria": "Tecnología",
         "ventas_totales": 670
     },
@@ -19,17 +19,9 @@
         "id": 10,
         "nombre": "rj45",
         "precio": 1.5,
-        "stock": 0,
+        "stock": 500,
         "categoria": "Tecnología",
         "ventas_totales": 1000
-    },
-    {
-        "id": 11,
-        "nombre": "cab",
-        "precio": 23.0,
-        "stock": 0,
-        "categoria": "Alimentos",
-        "ventas_totales": 120
     },
     {
         "id": 12,
@@ -48,22 +40,6 @@
         "ventas_totales": 212
     },
     {
-        "id": 14,
-        "nombre": "arroz",
-        "precio": 3.5,
-        "stock": 0,
-        "categoria": "Alimentos",
-        "ventas_totales": 100
-    },
-    {
-        "id": 15,
-        "nombre": "tv",
-        "precio": 1200.0,
-        "stock": 0,
-        "categoria": "Tecnología",
-        "ventas_totales": 12
-    },
-    {
         "id": 16,
         "nombre": "telefono",
         "precio": 200.0,
@@ -78,5 +54,37 @@
         "stock": 0,
         "categoria": "Tecnologia",
         "ventas_totales": 200
+    },
+    {
+        "id": 18,
+        "nombre": "gaseosa",
+        "precio": 9.0,
+        "stock": 11,
+        "categoria": "Bebidas",
+        "ventas_totales": 12
+    },
+    {
+        "id": 19,
+        "nombre": "jugo",
+        "precio": 7.0,
+        "stock": 44,
+        "categoria": "Bebidas",
+        "ventas_totales": 24
+    },
+    {
+        "id": 20,
+        "nombre": "laptop",
+        "precio": 3200.0,
+        "stock": 35,
+        "categoria": "Tecnologia",
+        "ventas_totales": 5
+    },
+    {
+        "id": 21,
+        "nombre": "celular note 13",
+        "precio": 600.0,
+        "stock": 6,
+        "categoria": "Tecnologia",
+        "ventas_totales": 20
     }
 ]

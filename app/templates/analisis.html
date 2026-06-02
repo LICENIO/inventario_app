@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Analisis y reabastecimiento | SIGECIA{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="kicker">Analisis comercial</p>
+        <h1>Inventario y reabastecimiento</h1>
+        <p class="lead">Prioriza compras, detecta baja rotacion y revisa la distribucion del inventario por categoria.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('ventas') }}">Registrar ventas</a>
+</section>
+
+<section class="content-panel priority-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Plan de reabastecimiento</h2>
+                <p>Productos que necesitan reposicion segun stock actual y ventas acumuladas.</p>
+            </div>
+        </div>
+
+    {% if reabastecimiento %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Prioridad</th>
+                        <th>Producto</th>
+                        <th>Demanda</th>
+                        <th>Stock</th>
+                        <th>Punto reorden</th>
+                        <th>Stock objetivo</th>
+                        <th>Reponer</th>
+                        <th>Accion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in reabastecimiento %}
+                        <tr>
+                            <td><span class="priority-badge priority-{{ p.prioridad_reabastecimiento|lower }}">{{ p.prioridad_reabastecimiento }}</span></td>
+                            <td>
+                                <strong>{{ p.nombre }}</strong><br>
+                                <span class="item-meta">{{ p.categoria }}</span>
+                            </td>
+                            <td>{{ p.nivel_demanda }}</td>
+                            <td>{{ p.stock }}</td>
+                            <td>{{ p.punto_reorden }}</td>
+                            <td>{{ p.stock_objetivo }}</td>
+                            <td><strong>{{ p.reposicion_sugerida }}</strong></td>
+                            <td><a class="btn-small btn-warning" href="{{ url_for('editar', id_producto=p.id) }}">Actualizar stock</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">El inventario no requiere reabastecimiento inmediato.</p>
+    {% endif %}
+</section>
+
+<section class="reports-grid">
+    <article class="report-panel">
+        <div class="panel-header compact">
+            <div>
+                <h2>Alta rotacion</h2>
+                <p>Productos que conviene mantener disponibles.</p>
+            </div>
+        </div>
+        <div class="ranking-list">
+            {% set max_ventas = top_productos[0].ventas_totales if top_productos and top_productos[0].ventas_totales > 0 else 1 %}
+            {% for p in top_productos %}
+                <div class="ranking-item">
+                    <div class="item-line">
+                        <span class="item-title">{{ p.nombre }}</span>
+                        <span class="amount">{{ p.ventas_totales }} ventas</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ (p.ventas_totales * 100 / max_ventas)|round(0, 'floor') }}%"></div>
+                    </div>
+                    <span class="item-meta">{{ p.recomendacion }}</span>
+                </div>
+            {% else %}
+                <p class="empty-state">Aun no hay ventas registradas.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="report-panel">
+        <div class="panel-header compact">
+            <div>
+                <h2>Baja rotacion</h2>
+                <p>Candidatos para promocion o revision comercial.</p>
+            </div>
+        </div>
+        <div class="ranking-list">
+            {% for p in baja_rotacion %}
+                <div class="ranking-item">
+                    <div class="item-line">
+                        <span class="item-title">{{ p.nombre }}</span>
+                        <span class="amount">Stock {{ p.stock }}</span>
+                    </div>
+                    <span class="item-meta">{{ p.ventas_totales }} ventas - {{ p.recomendacion }}</span>
+                </div>
+            {% else %}
+                <p class="empty-state">No hay productos candidatos a promocion.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="report-panel">
+    <div class="panel-header compact">
+        <div>
+            <h2>Resumen por categoria</h2>
+            <p>Distribucion del inventario por linea de producto.</p>
+        </div>
+        <strong class="amount">Ingresos: S/ {{ "%.2f"|format(total_ingresos) }}</strong>
+    </div>
+    <div class="category-list category-grid">
+        {% for item in resumen_categorias %}
+            <div class="category-item">
+                <div class="item-line">
+                    <span class="item-title">{{ item.categoria }}</span>
+                    <span class="amount">S/ {{ "%.2f"|format(item.valor) }}</span>
+                </div>
+                <span class="item-meta">{{ item.productos }} producto(s), {{ item.stock }} unidades, {{ item.ventas }} ventas</span>
+            </div>
+        {% else %}
+            <p class="empty-state">No hay categorias disponibles.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

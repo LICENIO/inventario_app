@@ -169,5 +169,33 @@
         "cantidad": 4,
         "importe": 800.0,
         "fecha": "19/05/2026 03:59"
+    },
+    {
+        "producto_id": 19,
+        "producto": "jugo",
+        "cantidad": 24,
+        "importe": 168.0,
+        "fecha": "19/05/2026 11:51"
+    },
+    {
+        "producto_id": 20,
+        "producto": "laptop",
+        "cantidad": 5,
+        "importe": 16000.0,
+        "fecha": "19/05/2026 12:16"
+    },
+    {
+        "producto_id": 21,
+        "producto": "celular note 13",
+        "cantidad": 20,
+        "importe": 12000.0,
+        "fecha": "19/05/2026 12:29"
+    },
+    {
+        "producto_id": 18,
+        "producto": "gaseosa",
+        "cantidad": 12,
+        "importe": 108.0,
+        "fecha": "19/05/2026 12:31"
     }
 ]

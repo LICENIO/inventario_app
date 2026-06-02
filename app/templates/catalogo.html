@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Catalogo | SIGECIA{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="kicker">Modulo de catalogo</p>
+        <h1>Productos e inventario</h1>
+        <p class="lead">Administra precios, categorias, stock y estados comerciales desde una pantalla especializada.</p>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-secondary" href="{{ url_for('analisis') }}">Analizar stock</a>
+        <a class="btn btn-primary" href="{{ url_for('agregar') }}">Nuevo producto</a>
+    </div>
+</section>
+
+<form class="filter-bar" method="GET" action="{{ url_for('catalogo') }}">
+    <div class="field">
+        <label for="buscar">Buscar producto</label>
+        <input id="buscar" type="text" name="buscar" placeholder="Nombre del producto" value="{{ filtros.buscar }}">
+    </div>
+    <div class="field">
+        <label for="categoria">Categoria</label>
+        <select id="categoria" name="categoria">
+            <option value="Todas" {% if filtros.categoria == 'Todas' %}selected{% endif %}>Todas</option>
+            {% for categoria in categorias %}
+                <option value="{{ categoria }}" {% if filtros.categoria == categoria %}selected{% endif %}>{{ categoria }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+            {% for estado in estados %}
+                <option value="{{ estado }}" {% if filtros.estado == estado %}selected{% endif %}>{{ estado }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field action-field">
+        <button class="btn btn-secondary" type="submit">Aplicar filtros</button>
+    </div>
+</form>
+
+<section class="mini-metric-grid">
+    <article class="mini-metric">
+        <span>Visibles</span>
+        <strong>{{ productos|length }}</strong>
+    </article>
+    <article class="mini-metric">
+        <span>Total catalogo</span>
+        <strong>{{ resumen.total_productos }}</strong>
+    </article>
+    <article class="mini-metric">
+        <span>Valor inventario</span>
+        <strong>S/ {{ "%.0f"|format(resumen.valor_inventario) }}</strong>
+    </article>
+</section>
+
+<section class="content-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Inventario actual</h2>
+            <p>Listado operativo con venta rapida, edicion y eliminacion.</p>
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('catalogo') }}">Limpiar filtros</a>
+    </div>
+
+    {% if productos %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Categoria</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Demanda</th>
+                        <th>Estado</th>
+                        <th>Venta</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                        {% set fill_class = 'danger' if p.stock < 5 else ('warning' if p.stock < 10 else '') %}
+                        {% set status_class = 'status-agotado' if p.estado == 'Agotado' else ('status-critico' if p.estado == 'Critico' else ('status-alta-demanda' if p.estado == 'Alta demanda' else 'status-disponible')) %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td>
+                                <strong>{{ p.nombre }}</strong><br>
+                                <span class="item-meta">{{ p.recomendacion }}</span>
+                            </td>
+                            <td>{{ p.categoria }}</td>
+                            <td class="price">S/ {{ "%.2f"|format(p.precio) }}</td>
+                            <td class="stock-cell">
+                                <div class="stock-track">
+                                    <div class="stock-fill {{ fill_class }}" style="width: {{ p.nivel_stock }}%"></div>
+                                    <span class="stock-number">{{ p.stock }}</span>
+                                </div>
+                            </td>
+                            <td>{{ p.nivel_demanda }}</td>
+                            <td><span class="status-pill {{ status_class }}">{{ p.estado }}</span></td>
+                            <td>
+                                <form class="sell-form" action="{{ url_for('vender') }}" method="POST">
+                                    <input type="hidden" name="id" value="{{ p.id }}">
+                                    <input type="number" name="cantidad" min="1" max="{{ p.stock }}" placeholder="Cant." required {% if p.stock <= 0 %}disabled{% endif %}>
+                                    <button class="btn-small btn-success" type="submit" {% if p.stock <= 0 %}disabled{% endif %}>Vender</button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="action-row">
+                                    <a class="btn-small btn-warning" href="{{ url_for('editar', id_producto=p.id) }}">Editar</a>
+                                    <form action="{{ url_for('eliminar', id_producto=p.id) }}" method="POST" onsubmit="return confirm('Eliminar este producto?');">
+                                        <button class="btn-small btn-danger" type="submit">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No hay productos que coincidan con los filtros actuales.</p>
+    {% endif %}
+</section>
+{% endblock %}

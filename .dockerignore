@@ -1,2 +1,9 @@
 __pycache__
 *.pyc
+.git
+.venv
+venv
+env
+*.log
+documento_latex
+app/tempCodeRunnerFile.py

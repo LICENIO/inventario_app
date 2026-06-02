@@ -1,5 +1,6 @@
 from datetime import date, datetime
 import json
+import os
 from pathlib import Path
 
 from flask import Flask, flash, redirect, render_template, request, url_for
@@ -14,6 +15,8 @@ from models.inventario import (
     normalizar_productos,
     preparar_productos,
     productos_bajo_stock,
+    productos_para_promocion,
+    productos_para_reabastecer,
     productos_menos_vendidos,
     registrar_venta,
     resumen_inventario,
@@ -84,46 +87,74 @@ def validar_producto(datos):
     return True, "Datos validos."
 
 
-@app.route("/")
-def index():
+def contexto_operativo():
     productos = cargar_productos()
     ventas = preparar_ventas(cargar_ventas(), productos)
+    return productos, ventas
 
+
+@app.route("/")
+def index():
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/dashboard")
+def dashboard():
+    productos, ventas = contexto_operativo()
+    resumen = resumen_inventario(productos)
+    productos_reabastecer = preparar_productos(productos_para_reabastecer(productos))
+
+    return render_template(
+        "dashboard.html",
+        active_page="dashboard",
+        resumen=resumen,
+        bajo_stock=preparar_productos(productos_bajo_stock(productos)),
+        reabastecimiento=productos_reabastecer[:5],
+        top_productos=preparar_productos(top_productos(productos)),
+        ultimas_ventas=ultimas_ventas(ventas),
+        total_ingresos=total_ingresos(ventas),
+        resumen_categorias=resumen_por_categoria(productos),
+    )
+
+
+@app.route("/catalogo")
+def catalogo():
+    productos, _ventas = contexto_operativo()
     busqueda = request.args.get("buscar", "")
     categoria = request.args.get("categoria", "Todas")
     estado = request.args.get("estado", "Todos")
+    productos_filtrados = filtrar_productos(productos, busqueda, categoria, estado)
 
+    return render_template(
+        "catalogo.html",
+        active_page="catalogo",
+        productos=preparar_productos(productos_filtrados),
+        resumen=resumen_inventario(productos),
+        categorias=categorias_disponibles(productos),
+        filtros={"buscar": busqueda, "categoria": categoria, "estado": estado},
+        estados=["Todos", "Disponible", "Critico", "Agotado", "Alta demanda"],
+    )
+
+
+@app.route("/ventas")
+def ventas():
+    productos, ventas_preparadas = contexto_operativo()
     hoy = date.today()
     periodo_ventas = request.args.get("periodo_ventas", "hoy")
     fecha_inicio = request.args.get("fecha_inicio", hoy.isoformat())
     fecha_fin = request.args.get("fecha_fin", hoy.isoformat())
     ventas_filtradas = filtrar_ventas_por_periodo(
-        ventas,
+        ventas_preparadas,
         periodo_ventas,
         fecha_inicio,
         fecha_fin,
         hoy,
     )
 
-    productos_filtrados = filtrar_productos(productos, busqueda, categoria, estado)
-    productos_vista = preparar_productos(productos_filtrados)
-    productos_criticos = preparar_productos(productos_bajo_stock(productos))
-    resumen = resumen_inventario(productos)
-
     return render_template(
-        "index.html",
-        productos=productos_vista,
-        resumen=resumen,
-        categorias=categorias_disponibles(productos),
-        filtros={"buscar": busqueda, "categoria": categoria, "estado": estado},
-        estados=["Todos", "Disponible", "Critico", "Agotado", "Alta demanda"],
-        bajo_stock=productos_criticos,
-        top_productos=preparar_productos(top_productos(productos)),
-        menos_vendidos=preparar_productos(productos_menos_vendidos(productos)),
-        resumen_categorias=resumen_por_categoria(productos),
-        historial_ventas=ordenar_ventas_recientes(ventas),
-        ultimas_ventas=ultimas_ventas(ventas),
-        total_ingresos=total_ingresos(ventas),
+        "ventas.html",
+        active_page="ventas",
+        productos=preparar_productos(productos),
         ventas_filtradas=ordenar_ventas_recientes(ventas_filtradas),
         resumen_ventas_periodo=resumen_ventas(ventas_filtradas),
         filtros_ventas={
@@ -132,6 +163,22 @@ def index():
             "fecha_fin": fecha_fin,
             "hoy": hoy.isoformat(),
         },
+    )
+
+
+@app.route("/analisis")
+def analisis():
+    productos, ventas = contexto_operativo()
+
+    return render_template(
+        "analisis.html",
+        active_page="analisis",
+        reabastecimiento=preparar_productos(productos_para_reabastecer(productos)),
+        baja_rotacion=preparar_productos(productos_para_promocion(productos)),
+        top_productos=preparar_productos(top_productos(productos)),
+        menos_vendidos=preparar_productos(productos_menos_vendidos(productos)),
+        resumen_categorias=resumen_por_categoria(productos),
+        total_ingresos=total_ingresos(ventas),
     )
 
 
@@ -149,12 +196,12 @@ def agregar():
             productos = agregar_producto(cargar_productos(), datos)
             guardar_json(PRODUCTOS_FILE, productos)
             flash("Producto agregado correctamente.", "success")
-            return redirect(url_for("index"))
+            return redirect(url_for("catalogo"))
         except ValueError:
             flash("Revisa el precio y el stock ingresados.", "error")
             return redirect(url_for("agregar"))
 
-    return render_template("agregar.html")
+    return render_template("agregar.html", active_page="catalogo")
 
 
 @app.route("/vender", methods=["POST"])
@@ -182,7 +229,7 @@ def vender():
     except ValueError:
         flash("Ingresa una cantidad valida.", "error")
 
-    return redirect(url_for("index", _anchor="ventas"))
+    return redirect(url_for("ventas"))
 
 
 @app.route("/editar/<int:id_producto>", methods=["GET", "POST"])
@@ -192,7 +239,7 @@ def editar(id_producto):
 
     if producto is None:
         flash("Producto no encontrado.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("catalogo"))
 
     if request.method == "POST":
         try:
@@ -206,12 +253,12 @@ def editar(id_producto):
             productos_actualizados = editar_producto(productos, id_producto, datos)
             guardar_json(PRODUCTOS_FILE, productos_actualizados)
             flash("Producto actualizado correctamente.", "success")
-            return redirect(url_for("index"))
+            return redirect(url_for("catalogo"))
         except ValueError:
             flash("Revisa el precio y el stock ingresados.", "error")
             return redirect(url_for("editar", id_producto=id_producto))
 
-    return render_template("editar.html", producto=producto)
+    return render_template("editar.html", producto=producto, active_page="catalogo")
 
 
 @app.route("/eliminar/<int:id_producto>", methods=["POST"])
@@ -219,8 +266,10 @@ def eliminar(id_producto):
     productos = eliminar_producto(cargar_productos(), id_producto)
     guardar_json(PRODUCTOS_FILE, productos)
     flash("Producto eliminado correctamente.", "success")
-    return redirect(url_for("index"))
+    return redirect(url_for("catalogo"))
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    host = os.environ.get("FLASK_HOST", "127.0.0.1")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+    app.run(host=host, port=port, debug=False, use_reloader=False)

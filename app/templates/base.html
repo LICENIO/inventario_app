@@ -3,38 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Inventario Pro{% endblock %}</title>
+    <title>{% block title %}SIGECIA Inventario{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
-    <header class="app-topbar">
-        <a class="brand-block" href="{{ url_for('index') }}">
-            <span class="brand-mark">IP</span>
-            <span>
-                <span class="brand-title">Inventario Pro</span>
-                <span class="brand-subtitle">Control funcional de stock y ventas</span>
-            </span>
-        </a>
-        <button class="theme-toggle" type="button" id="themeToggle">Cambiar tema</button>
-    </header>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a class="brand-block" href="{{ url_for('dashboard') }}">
+                <span class="brand-mark">SG</span>
+                <span>
+                    <span class="brand-title">SIGECIA</span>
+                    <span class="brand-subtitle">Gestion comercial</span>
+                </span>
+            </a>
 
-    <main class="app-shell">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-stack">
-                    {% for category, message in messages %}
-                        <div class="flash {{ category }}">{{ message }}</div>
-                    {% endfor %}
+            <nav class="main-nav" aria-label="Navegacion principal">
+                <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                    <span class="nav-icon">DB</span>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-link {% if active_page == 'catalogo' %}active{% endif %}" href="{{ url_for('catalogo') }}">
+                    <span class="nav-icon">CA</span>
+                    <span>Catalogo</span>
+                </a>
+                <a class="nav-link {% if active_page == 'ventas' %}active{% endif %}" href="{{ url_for('ventas') }}">
+                    <span class="nav-icon">VE</span>
+                    <span>Ventas</span>
+                </a>
+                <a class="nav-link {% if active_page == 'analisis' %}active{% endif %}" href="{{ url_for('analisis') }}">
+                    <span class="nav-icon">AN</span>
+                    <span>Analisis</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="workspace">
+            <header class="app-topbar">
+                <div>
+                    <span class="topbar-label">Sistema de gestion comercial</span>
+                    <strong>Inventario, ventas y reabastecimiento</strong>
                 </div>
-            {% endif %}
-        {% endwith %}
+                <div class="topbar-actions">
+                    <span class="system-chip">Operacion activa</span>
+                    <button class="theme-toggle" type="button" id="themeToggle" aria-label="Cambiar tema">Tema</button>
+                </div>
+            </header>
 
-        {% block content %}{% endblock %}
-    </main>
+            <main class="app-shell">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack">
+                            {% for category, message in messages %}
+                                <div class="flash {{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
 
     <script>
         const themeToggle = document.getElementById('themeToggle');
-        const savedTheme = localStorage.getItem('inventory-theme');
+        const savedTheme = localStorage.getItem('sigecia-theme');
 
         if (savedTheme === 'dark') {
             document.body.classList.add('dark-mode');
@@ -43,7 +76,7 @@
         themeToggle.addEventListener('click', () => {
             document.body.classList.toggle('dark-mode');
             localStorage.setItem(
-                'inventory-theme',
+                'sigecia-theme',
                 document.body.classList.contains('dark-mode') ? 'dark' : 'light'
             );
         });

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Nuevo producto | Inventario Pro{% endblock %}
+{% block title %}Nuevo producto | SIGECIA{% endblock %}
 
 {% block content %}
 <section class="page-heading">
@@ -9,7 +9,7 @@
         <h1>Nuevo producto</h1>
         <p class="lead">Registra un articulo con precio, stock inicial y categoria comercial.</p>
     </div>
-    <a class="btn btn-secondary" href="{{ url_for('index') }}">Volver al panel</a>
+    <a class="btn btn-secondary" href="{{ url_for('catalogo') }}">Volver al catalogo</a>
 </section>
 
 <form class="form-panel" method="POST">
@@ -41,7 +41,7 @@
     </div>
     <div class="form-actions">
         <button class="btn btn-primary" type="submit">Guardar producto</button>
-        <a class="btn btn-secondary" href="{{ url_for('index') }}">Cancelar</a>
+        <a class="btn btn-secondary" href="{{ url_for('catalogo') }}">Cancelar</a>
     </div>
 </form>
 {% endblock %}

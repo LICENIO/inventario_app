@@ -66,6 +66,57 @@ def estado_producto(producto: Producto) -> str:
     return "Disponible"
 
 
+def nivel_demanda(producto: Producto) -> str:
+    ventas = producto["ventas_totales"]
+    if ventas >= 500:
+        return "Muy alta"
+    if ventas >= 100:
+        return "Alta"
+    if ventas >= 20:
+        return "Media"
+    return "Baja"
+
+
+def stock_objetivo(producto: Producto) -> int:
+    demanda = nivel_demanda(producto)
+    objetivos = {
+        "Muy alta": 90,
+        "Alta": 55,
+        "Media": 28,
+        "Baja": 14,
+    }
+    return objetivos[demanda]
+
+
+def punto_reorden(producto: Producto) -> int:
+    demanda = nivel_demanda(producto)
+    puntos = {
+        "Muy alta": 25,
+        "Alta": 15,
+        "Media": 8,
+        "Baja": 4,
+    }
+    return puntos[demanda]
+
+
+def reposicion_sugerida(producto: Producto) -> int:
+    if producto["stock"] > punto_reorden(producto):
+        return 0
+    return max(0, stock_objetivo(producto) - producto["stock"])
+
+
+def prioridad_reabastecimiento(producto: Producto) -> str:
+    if producto["stock"] <= 0 and producto["ventas_totales"] > 0:
+        return "Urgente"
+    if reposicion_sugerida(producto) > 0 and nivel_demanda(producto) in {"Muy alta", "Alta"}:
+        return "Alta"
+    if reposicion_sugerida(producto) > 0:
+        return "Media"
+    if producto["ventas_totales"] == 0:
+        return "Promocion"
+    return "Normal"
+
+
 def recomendacion_producto(producto: Producto) -> str:
     estado = estado_producto(producto)
     if estado == "Agotado":
@@ -76,4 +127,6 @@ def recomendacion_producto(producto: Producto) -> str:
         return "Evaluar promocion"
     if estado == "Alta demanda":
         return "Mantener stock alto"
+    if reposicion_sugerida(producto) > 0:
+        return "Reabastecer segun demanda"
     return "Operacion estable"

@@ -14,8 +14,13 @@ from .producto import (
     crear_producto,
     descontar_stock,
     estado_producto,
+    nivel_demanda,
     normalizar_producto,
+    prioridad_reabastecimiento,
     recomendacion_producto,
+    punto_reorden,
+    reposicion_sugerida,
+    stock_objetivo,
     valor_en_stock,
 )
 from .venta import crear_venta
@@ -132,6 +137,30 @@ def productos_bajo_stock(productos: Productos, limite: int = 5) -> List[Producto
     return [producto for producto in productos if producto["stock"] < limite]
 
 
+def productos_para_reabastecer(productos: Productos) -> List[Producto]:
+    return sorted(
+        [producto for producto in productos if reposicion_sugerida(producto) > 0],
+        key=lambda producto: (
+            {"Urgente": 0, "Alta": 1, "Media": 2}.get(
+                prioridad_reabastecimiento(producto),
+                3,
+            ),
+            -producto["ventas_totales"],
+        ),
+    )
+
+
+def productos_para_promocion(productos: Productos, limite: int = 6) -> List[Producto]:
+    return sorted(
+        [
+            producto
+            for producto in productos
+            if producto["ventas_totales"] == 0 or (producto["stock"] >= 20 and producto["ventas_totales"] < 10)
+        ],
+        key=lambda producto: (-producto["stock"], producto["ventas_totales"]),
+    )[:limite]
+
+
 def producto_mas_vendido(productos: Productos) -> Optional[Producto]:
     productos_lista = list(productos)
     if not productos_lista:
@@ -184,7 +213,11 @@ def preparar_productos(productos: Productos) -> List[Producto]:
             "recomendacion": recomendacion_producto(producto),
             "valor_stock": valor_en_stock(producto),
             "nivel_stock": min(100, max(6, producto["stock"] * 10)),
-            "reposicion_sugerida": max(0, 10 - producto["stock"]),
+            "nivel_demanda": nivel_demanda(producto),
+            "punto_reorden": punto_reorden(producto),
+            "stock_objetivo": stock_objetivo(producto),
+            "reposicion_sugerida": reposicion_sugerida(producto),
+            "prioridad_reabastecimiento": prioridad_reabastecimiento(producto),
         }
         for producto in productos
     ]

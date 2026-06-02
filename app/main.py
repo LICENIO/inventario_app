@@ -15,7 +15,7 @@ def mostrar_resumen(titulo, productos):
 productos = []
 productos = agregar_producto(
     productos,
-    {"nombre": "Arroz Costeño", "precio": 4.50, "stock": 20, "categoria": "Alimentos"},
+    {"nombre": "Arroz Costeno", "precio": 4.50, "stock": 20, "categoria": "Alimentos"},
 )
 productos = agregar_producto(
     productos,
