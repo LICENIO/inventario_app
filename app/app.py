@@ -1,16 +1,19 @@
 from datetime import date, datetime
-import json
 import os
-from pathlib import Path
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
+from database import (
+    actualizar_producto as actualizar_producto_sql,
+    eliminar_producto as eliminar_producto_sql,
+    guardar_venta,
+    insertar_producto,
+    listar_productos,
+    listar_ventas,
+)
 from models.inventario import (
-    agregar_producto,
     buscar_producto,
     categorias_disponibles,
-    editar_producto,
-    eliminar_producto,
     filtrar_productos,
     normalizar_productos,
     preparar_productos,
@@ -24,7 +27,6 @@ from models.inventario import (
     top_productos,
 )
 from models.venta import (
-    agregar_venta,
     filtrar_ventas_por_periodo,
     ordenar_ventas_recientes,
     preparar_ventas,
@@ -33,39 +35,16 @@ from models.venta import (
     ultimas_ventas,
 )
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-PRODUCTOS_FILE = DATA_DIR / "productos.json"
-VENTAS_FILE = DATA_DIR / "ventas.json"
-
 app = Flask(__name__)
 app.secret_key = "inventario-funcional-2026"
 
 
-def leer_json(ruta: Path, valor_por_defecto):
-    if not ruta.exists():
-        return valor_por_defecto
-
-    try:
-        return json.loads(ruta.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
-        return valor_por_defecto
-
-
-def guardar_json(ruta: Path, datos) -> None:
-    ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text(
-        json.dumps(datos, indent=4, ensure_ascii=False),
-        encoding="utf-8",
-    )
-
-
 def cargar_productos():
-    return normalizar_productos(leer_json(PRODUCTOS_FILE, []))
+    return normalizar_productos(listar_productos())
 
 
 def cargar_ventas():
-    return leer_json(VENTAS_FILE, [])
+    return listar_ventas()
 
 
 def datos_producto_desde_formulario(formulario):
@@ -193,8 +172,7 @@ def agregar():
                 flash(mensaje, "error")
                 return redirect(url_for("agregar"))
 
-            productos = agregar_producto(cargar_productos(), datos)
-            guardar_json(PRODUCTOS_FILE, productos)
+            insertar_producto(datos)
             flash("Producto agregado correctamente.", "success")
             return redirect(url_for("catalogo"))
         except ValueError:
@@ -212,7 +190,6 @@ def vender():
         fecha = datetime.now().strftime("%d/%m/%Y %H:%M")
 
         productos = cargar_productos()
-        ventas = cargar_ventas()
         ok, productos_actualizados, venta, mensaje = registrar_venta(
             productos,
             id_producto,
@@ -221,8 +198,7 @@ def vender():
         )
 
         if ok and venta is not None:
-            guardar_json(PRODUCTOS_FILE, productos_actualizados)
-            guardar_json(VENTAS_FILE, agregar_venta(ventas, venta))
+            guardar_venta(venta, productos_actualizados)
             flash(mensaje, "success")
         else:
             flash(mensaje, "error")
@@ -250,8 +226,7 @@ def editar(id_producto):
                 flash(mensaje, "error")
                 return redirect(url_for("editar", id_producto=id_producto))
 
-            productos_actualizados = editar_producto(productos, id_producto, datos)
-            guardar_json(PRODUCTOS_FILE, productos_actualizados)
+            actualizar_producto_sql(id_producto, datos)
             flash("Producto actualizado correctamente.", "success")
             return redirect(url_for("catalogo"))
         except ValueError:
@@ -263,8 +238,7 @@ def editar(id_producto):
 
 @app.route("/eliminar/<int:id_producto>", methods=["POST"])
 def eliminar(id_producto):
-    productos = eliminar_producto(cargar_productos(), id_producto)
-    guardar_json(PRODUCTOS_FILE, productos)
+    eliminar_producto_sql(id_producto)
     flash("Producto eliminado correctamente.", "success")
     return redirect(url_for("catalogo"))
 

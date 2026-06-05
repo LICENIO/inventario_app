@@ -1,7 +1,7 @@
 """Nucleo funcional del inventario.
 
 Todas las funciones reciben datos y devuelven datos nuevos. Las rutas de Flask
-se encargan de los efectos externos como leer formularios, guardar JSON y
+se encargan de los efectos externos como leer formularios, persistir en SQL y
 mostrar mensajes.
 """
 

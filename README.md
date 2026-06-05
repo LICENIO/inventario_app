@@ -18,8 +18,30 @@ La logica principal esta en `app/models/producto.py`, `app/models/inventario.py`
 - Las funciones reciben datos y devuelven nuevos datos.
 - No se mutan los productos originales al editar, vender, eliminar o calcular reportes.
 - Se usan transformaciones con `filter`, `reduce`, comprensiones, ordenamiento funcional y composicion de funciones.
-- Los efectos externos quedan aislados en `app/app.py`: lectura de formularios, archivos JSON, mensajes y renderizado.
+- Los efectos externos quedan aislados en `app/app.py` y `app/database.py`: lectura de formularios, base de datos SQL, mensajes y renderizado.
 - El reabastecimiento se calcula como una transformacion pura: demanda historica -> punto de reorden -> stock objetivo -> reposicion sugerida -> prioridad.
+
+## Base de datos MySQL
+
+El proyecto usa MySQL/MariaDB, compatible con XAMPP.
+
+Configuracion por defecto:
+
+```text
+Host: 127.0.0.1
+Puerto: 3306
+Usuario: root
+Password: vacio
+Base de datos: sigecia_inventario
+```
+
+Crear la base de datos desde phpMyAdmin:
+
+1. Inicia MySQL en XAMPP.
+2. Abre `http://localhost/phpmyadmin`.
+3. Importa el archivo `database/schema.sql`.
+
+Tambien puedes dejar que la aplicacion cree las tablas automaticamente cuando MySQL este encendido. El archivo `schema.sql` sirve para tener datos iniciales.
 
 ## Ejecucion local
 
@@ -46,6 +68,8 @@ docker run --rm -p 5000:5000 sigecia-inventario
 ```
 
 Luego abre `http://127.0.0.1:5000`.
+
+Si usas Docker con MySQL de XAMPP, deja MySQL encendido. El contenedor se conecta al host con `host.docker.internal`.
 
 ## Subir a GitHub
 
@@ -78,12 +102,14 @@ No subas la carpeta `.venv`; ya esta ignorada por `.gitignore`.
 
 ```text
 app/
-  app.py                 Rutas Flask y persistencia JSON
-  data/                  Datos de productos y ventas
+  app.py                 Rutas Flask
+  database.py            Conexion y operaciones SQL
   models/
     producto.py          Funciones puras de producto, demanda y reabastecimiento
     inventario.py        Transformaciones y reportes de inventario
     venta.py             Funciones puras de venta y filtros por fecha
   static/css/styles.css  Estilos de interfaz
   templates/             Vistas HTML por modulo
+database/
+  schema.sql             Script MySQL para crear tablas y datos iniciales
 ```
